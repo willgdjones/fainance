@@ -1,0 +1,28 @@
+# Secrets / credentials
+.env
+.env.*
+*.pem
+*.key
+xero_tokens.json
+
+# Personal financial data
+monzo_transactions.json
+receipts/
+
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
