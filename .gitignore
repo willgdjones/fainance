@@ -4,6 +4,8 @@
 *.pem
 *.key
 xero_tokens.json
+monzo_tokens.json
+uploaded_receipts.json
 
 # Personal financial data
 monzo_transactions.json
@@ -26,3 +28,20 @@ __pycache__/
 .idea/
 .vscode/
 *.swp
+
+# Bookkeeping data: bank exports, receipts, accountant packs, email dumps.
+# This repo is public on GitHub; none of this may be committed.
+accountant_pack_*/
+*.zip
+exports/
+tmp/
+gmail_*/
+vendor_receipts/
+receipt_scan/
+ocr_missing_receipts_work/
+q4_receipt_corrections/
+remaining_reconciliation_*/
+relocation_claim_schedule_*.csv
+*.pdf
+*.log
+.claude/settings.local.json
