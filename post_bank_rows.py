@@ -1,8 +1,9 @@
 """Post Monzo bank lines to Xero as spend/receive-money transactions.
 
 Input is a CSV with columns:
-    monzo_id, date, amount, contact, account, tax, description
-amount is signed GBP (negative = money out). Each Xero row gets the reference
+    monzo_id, date, amount, contact, account, tax, description[, attachments]
+amount is signed GBP (negative = money out). attachments is an optional
+"|"-separated list of receipt files uploaded to the new Xero row. Each Xero row gets the reference
 "Monzo <monzo_id>", which makes reruns safe (rows already in Xero with that
 reference are skipped) and lets reconciliation_baseline.py pair them exactly.
 
@@ -18,6 +19,7 @@ import csv
 import json
 import time
 from pathlib import Path
+from urllib.parse import quote
 
 import requests
 from dotenv import load_dotenv
@@ -27,6 +29,8 @@ load_dotenv(Path(__file__).with_name(".env"))
 from upload_receipts import refresh_xero_token  # noqa: E402
 
 API = "https://api.xero.com/api.xro/2.0"
+CONTENT_TYPES = {".pdf": "application/pdf", ".txt": "text/plain", ".png": "image/png",
+                 ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 
 
 def existing_references(session):
@@ -91,11 +95,22 @@ def main():
         if txn.get("HasValidationErrors"):
             raise SystemExit(f"{ref}: {txn.get('ValidationErrors')}")
         refs.add(ref)
-        log.append(r | {"status": "created", "xero_id": txn["BankTransactionID"]})
+        ident = txn["BankTransactionID"]
+        attached = []
+        for path in filter(None, (r.get("attachments") or "").split("|")):
+            p = Path(path)
+            ctype = CONTENT_TYPES.get(p.suffix.lower(), "application/octet-stream")
+            url = f"{API}/BankTransactions/{ident}/Attachments/{quote(p.name)}"
+            up = session.put(url, data=p.read_bytes(), headers={"Content-Type": ctype}, timeout=120)
+            up.raise_for_status()
+            attached.append(p.name)
+            time.sleep(1.1)
+        log.append(r | {"status": "created", "xero_id": ident, "attached": len(attached)})
         time.sleep(1.1)
 
     with open(log_path, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(log[0].keys()))
+        fields = list(dict.fromkeys(k for row in log for k in row))
+        w = csv.DictWriter(f, fieldnames=fields, restval="")
         w.writeheader()
         w.writerows(log)
     counts = {}
