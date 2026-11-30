@@ -20,6 +20,11 @@ SCOPES = " ".join([
     "accounting.banktransactions",
     "accounting.payments",
     "accounting.settings",
+    "accounting.attachments",
+    # Needed to read the VAT/balance-sheet reports and the director's loan
+    # account balance; without them those endpoints return 401.
+    "accounting.reports.read",
+    "accounting.journals.read",
 ])
 
 app = Flask(__name__)
