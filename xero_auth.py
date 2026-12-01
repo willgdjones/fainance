@@ -22,9 +22,15 @@ SCOPES = " ".join([
     "accounting.settings",
     "accounting.attachments",
     # Needed to read the VAT/balance-sheet reports and the director's loan
-    # account balance; without them those endpoints return 401.
-    "accounting.reports.read",
-    "accounting.journals.read",
+    # account balance. This app uses Xero's granular scopes: the broad
+    # accounting.reports.read and accounting.journals.read are rejected
+    # with invalid_scope.
+    "accounting.reports.balancesheet.read",
+    "accounting.reports.trialbalance.read",
+    "accounting.reports.profitandloss.read",
+    "accounting.reports.banksummary.read",
+    "accounting.reports.taxreports.read",
+    "accounting.manualjournals.read",
 ])
 
 app = Flask(__name__)
